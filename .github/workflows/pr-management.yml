@@ -58,6 +58,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          if [ -z "$CYBERSTRIKE_API_KEY" ]; then
+            echo "CYBERSTRIKE_API_KEY not configured — skipping duplicate check"
+            exit 0
+          fi
           COMMENT=$(bun script/duplicate-pr.ts -f pr_info.txt "Check the attached file for PR details and search for duplicates")
 
           if [ "$COMMENT" != "No duplicate PRs found" ]; then
