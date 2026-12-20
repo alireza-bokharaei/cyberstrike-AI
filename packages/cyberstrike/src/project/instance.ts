@@ -58,8 +58,9 @@ export const Instance = {
    */
   containsPath(filepath: string) {
     if (Filesystem.contains(Instance.directory, filepath)) return true
-    // Non-git projects set worktree to "/" which would match ANY absolute path.
-    // Skip worktree check in this case to preserve external_directory permissions.
+    // A worktree of "/" (only produced for directory === "/") would match ANY absolute path.
+    // Skip the worktree check in that case to preserve external_directory permissions.
+    // (Non-git projects get worktree === directory — see Project.fromDirectory.)
     if (Instance.worktree === "/") return false
     return Filesystem.contains(Instance.worktree, filepath)
   },

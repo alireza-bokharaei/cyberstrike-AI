@@ -147,7 +147,9 @@ function createV1Api(input: CompatibleInput): CompatibleApi {
         options?: Parameters<ServerApi["session"]["list"]>[1],
       ) {
         if (!value?.directory && value?.search !== undefined) {
-          const result = await (legacy().experimental as any).session.list(
+          // Global search: the V1 server scopes GET /session by directory only when one is
+          // supplied, so omitting it searches across every directory of the project.
+          const result = await legacy().session.list(
             {
               roots: value.parentID === null ? true : undefined,
               search: value.search,

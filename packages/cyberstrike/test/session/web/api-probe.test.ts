@@ -6,6 +6,7 @@ import { WebInspect } from "../../../src/session/web/web-inspect"
 import { WebCredential } from "../../../src/session/web/web-credential"
 import { WebScope } from "../../../src/session/web/scope"
 import { Request } from "../../../src/session/request"
+import { ingestBrowserTransaction } from "../../../src/session/web/vortex-bridge"
 import { Session } from "../../../src/session"
 import { Instance } from "../../../src/project/instance"
 import { tmpdir } from "../../fixture/fixture"
@@ -64,6 +65,18 @@ describe("ApiProbe.runEndpoint — deterministic probe → signal fabric → spe
     await withSession(async (sid) => {
       // A real captured endpoint carrying a query param (so the canary applies).
       const req = Request.add({ sessionID: sid, method: "GET", normalizedPath: "/api/items", keyHash: "k_items" })!
+      // A captured endpoint also lives in the Vortex traffic store (production capture does both);
+      // the probe feed anchors its signals on that origin transaction.
+      ingestBrowserTransaction({
+        sessionID: sid,
+        requestID: req.id,
+        method: "GET",
+        url: "https://app.example.com/api/items?id=1",
+        host: "app.example.com",
+        normalizedPath: "/api/items",
+        keyHash: "k_items",
+        response: { status: 200, headers: {}, body: "{}" },
+      })
       const rawReq = raw("GET /api/items?id=1")
 
       // Fake sender: the error-canary (id=') elicits a DBMS error; everything else is clean.
@@ -85,10 +98,11 @@ describe("ApiProbe.runEndpoint — deterministic probe → signal fabric → spe
       expect(canary.signals).toBeGreaterThan(0)
 
       // and a specialist retest was queued for this endpoint, routed to input-validation
-      // (the WSTG 4.7 owner of sql_error — injection folds into input-validation).
+      // (the WSTG 4.7 owner — Vortex labels the sql-error signal `injection:input-validation`,
+      // same contract as web-signal-ingest).
       const pending = WebInspect.getPending(sid).find((r) => r.key_hash === "k_items")
       expect(pending).toBeDefined()
-      expect(pending!.flags.signal?.some((v) => v.includes("sql_error") && v.includes("input-validation"))).toBe(true)
+      expect(pending!.flags.signal?.some((v) => v.includes("injection") && v.includes("input-validation"))).toBe(true)
     })
   })
 

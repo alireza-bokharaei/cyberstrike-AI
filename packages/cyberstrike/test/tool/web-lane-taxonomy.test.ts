@@ -22,6 +22,6 @@ describe("web lane taxonomy (TESTER_VRT_SCOPE) ↔ agent roster drift guard", ()
     // author either gives it a lane or adds it here.
     const specialists = new WebProvider().agentSpecs().filter((s) => s.role === "specialist")
     const laneless = specialists.filter((s) => testerClass(s.name) === undefined).map((s) => s.name).sort()
-    expect(laneless).toEqual(["wstg-client-side", "wstg-cryptography", "wstg-error-handling", "wstg-identity-mgmt", "wstg-info-gathering"])
+    expect(laneless).toEqual(["wstg-api", "wstg-client-side", "wstg-cryptography", "wstg-error-handling", "wstg-identity-mgmt", "wstg-info-gathering"])
   })
 })

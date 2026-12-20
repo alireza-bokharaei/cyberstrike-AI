@@ -68,7 +68,7 @@ describe("record + latest", () => {
     expect(d.jsUrls).toEqual([])
     expect(d.minedRoutes).toEqual([])
     expect(d.secrets).toEqual([])
-    expect(d.counts).toEqual({ api: 0, html: 0, js: 0, static: 0, realtime: 0 })
+    expect(d.counts).toEqual({ api: 0, html: 0, js: 0, static: 0, realtime: 0, noise: 0 })
   })
 
   test("addSecrets records + dedupes redacted secrets by type+preview (P4.2)", () => {

@@ -30,7 +30,7 @@ describe("domain manifest (package.json `cyberstrike` field)", () => {
     expect(badVersion.manifest).toBeUndefined()
     expect(badVersion.error).toContain("coreApi")
 
-    const badTier = readManifest({ cyberstrike: { tier: "enterprise" } })
+    const badTier = readManifest({ cyberstrike: { tier: "platinum" } })
     expect(badTier.error).toBeDefined()
 
     const unknownKey = readManifest({ cyberstrike: { coreApi: "1.2.0", bogus: true } })

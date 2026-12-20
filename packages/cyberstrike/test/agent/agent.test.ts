@@ -690,10 +690,11 @@ test("triage agent exists as a subagent that can triage but not crawl/probe (#41
       // can triage + read
       expect(evalPerm(triage, "triage_vulnerability")).toBe("allow")
       expect(evalPerm(triage, "read")).toBe("allow")
-      // must NOT send traffic or mutate — it only reviews
+      // must NOT crawl, probe, or mutate — it only reviews; http_replay is
+      // allowed solely to re-send captured evidence for verification
       expect(evalPerm(triage, "bash")).toBe("deny")
       expect(evalPerm(triage, "hackbrowser")).toBe("deny")
-      expect(evalPerm(triage, "http_replay")).toBe("deny")
+      expect(evalPerm(triage, "http_replay")).toBe("allow")
       expect(evalPerm(triage, "report_vulnerability")).toBe("deny")
     },
   })

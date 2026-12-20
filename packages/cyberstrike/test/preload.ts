@@ -9,9 +9,35 @@ import { afterAll } from "bun:test"
 // Set XDG env vars FIRST, before any src/ imports
 const dir = path.join(os.tmpdir(), "cyberstrike-test-data-" + process.pid)
 await fs.mkdir(dir, { recursive: true })
+const processStartedAt = Date.now() - 10_000 // small margin for pre-preload activity
+// /tmp leak sweep: package-extraction temp shells (`.<hex>-<seq>.effect` / `.node-gyp`, tens of MB
+// each) and fixture dirs resurrected by Config.installDependencies' post-dispose writes (it sleeps
+// 3s, then writes .gitignore — recreating a dir the fixture already removed). Both previously
+// filled /tmp to 100%, surfacing as SQLITE_FULL / ENOSPC test failures. Only removes entries THIS
+// process created; runs at afterAll and again at exit (late sleepers write after afterAll).
+const sweepTmp = () => {
+  try {
+    for (const name of fsSync.readdirSync(os.tmpdir())) {
+      const isShell = /^\.[0-9a-f]+-[0-9A-F]+\.(effect|node-gyp)$/.test(name)
+      const isOrphanFixture =
+        name.startsWith("cyberstrike-test-") && !name.startsWith("cyberstrike-test-data-")
+      if (!isShell && !isOrphanFixture) continue
+      const p = path.join(os.tmpdir(), name)
+      try {
+        if (fsSync.statSync(p).mtimeMs >= processStartedAt) fsSync.rmSync(p, { recursive: true, force: true })
+      } catch {
+        // raced with another process — leave it
+      }
+    }
+  } catch {
+    // best-effort sweep
+  }
+}
 afterAll(() => {
   fsSync.rmSync(dir, { recursive: true, force: true })
+  sweepTmp()
 })
+process.on("exit", sweepTmp)
 
 process.env["XDG_DATA_HOME"] = path.join(dir, "share")
 process.env["XDG_CACHE_HOME"] = path.join(dir, "cache")

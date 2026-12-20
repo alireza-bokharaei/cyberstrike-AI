@@ -68,9 +68,11 @@ export class TriageRunner {
       })
   }
 
-  // One pass: the LLM agent reviews the drafts, then a DETERMINISTIC finalize guarantees none is left in
-  // draft — regardless of what the agent did (or if it failed). `finalize` runs in a `finally` so the
-  // guarantee holds even when the dispatch throws or times out.
+  // One pass: the LLM agent reviews the drafts, then a DETERMINISTIC finalize enforces the
+  // code gates — the impact gate, and triaged→pending_fix for replay-verified findings —
+  // regardless of what the agent did (or if it failed). `finalize` runs in a `finally` so the
+  // gates hold even when the dispatch throws or times out. (#72: drafts the agent could not
+  // verify stay draft — see finalize.)
   private async pass(drafts: Vulnerability.Info[]): Promise<void> {
     try {
       await this.run(drafts)
