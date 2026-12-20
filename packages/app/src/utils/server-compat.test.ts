@@ -161,7 +161,11 @@ describe("createCompatibleApi", () => {
     const { api, requests } = setup("v1")
     await api.session.list({ parentID: null, search: "session", limit: 50 })
 
-    expect(new URL(requests[0]!.url).pathname).toBe("/experimental/session")
+    const url = new URL(requests[0]!.url)
+    expect(url.pathname).toBe("/session")
+    expect(url.searchParams.get("search")).toBe("session")
+    expect(url.searchParams.get("limit")).toBe("50")
+    expect(url.searchParams.get("roots")).toBe("true")
   })
 
   /*
