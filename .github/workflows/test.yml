@@ -50,7 +50,14 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       - name: Run cloud eval
-        run: cd packages/cyberstrike && bun run eval:cloud
+        run: |
+          # The eval runner has never existed in-tree (module not found) — skip until it lands
+          # instead of failing every PR on a missing file.
+          if [ -f packages/cyberstrike/src/cloud/eval/runner.ts ]; then
+            cd packages/cyberstrike && bun run eval:cloud
+          else
+            echo "packages/cyberstrike/src/cloud/eval/runner.ts not present — skipping cloud eval"
+          fi
 
   required:
     name: test (linux)
