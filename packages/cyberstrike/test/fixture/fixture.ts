@@ -36,7 +36,9 @@ export async function tmpdir<T>(options?: TmpDirOptions<T>) {
   const result = {
     [Symbol.asyncDispose]: async () => {
       await options?.dispose?.(dirpath)
-      // await fs.rm(dirpath, { recursive: true, force: true })
+      // Remove the fixture — leaving hundreds of ~60MB dirs behind filled /tmp to 100% and
+      // surfaced as SQLITE_FULL / ENOSPC test failures.
+      await fs.rm(dirpath, { recursive: true, force: true })
     },
     path: realpath,
     extra: extra as T,

@@ -701,6 +701,8 @@ test("resolves scoped npm plugins in config", async () => {
 
 test("merges plugin arrays from global and local configs", async () => {
   await using tmp = await tmpdir({
+    git: true, // the "global" config lives at the repo root above the project subdir — the
+              // worktree boundary must include it (findUp stops at Instance.worktree)
     init: async (dir) => {
       // Create a nested project structure with local .cyberstrike config
       const projectDir = path.join(dir, "project")
@@ -779,6 +781,8 @@ Helper subagent prompt`,
 
 test("merges instructions arrays from global and local configs", async () => {
   await using tmp = await tmpdir({
+    git: true, // the "global" config lives at the repo root above the project subdir — the
+              // worktree boundary must include it (findUp stops at Instance.worktree)
     init: async (dir) => {
       const projectDir = path.join(dir, "project")
       const cyberstrikeDir = path.join(projectDir, ".cyberstrike")
@@ -818,6 +822,8 @@ test("merges instructions arrays from global and local configs", async () => {
 
 test("deduplicates duplicate instructions from global and local configs", async () => {
   await using tmp = await tmpdir({
+    git: true, // the "global" config lives at the repo root above the project subdir — the
+              // worktree boundary must include it (findUp stops at Instance.worktree)
     init: async (dir) => {
       const projectDir = path.join(dir, "project")
       const cyberstrikeDir = path.join(projectDir, ".cyberstrike")
@@ -860,6 +866,8 @@ test("deduplicates duplicate instructions from global and local configs", async 
 
 test("deduplicates duplicate plugins from global and local configs", async () => {
   await using tmp = await tmpdir({
+    git: true, // the "global" config lives at the repo root above the project subdir — the
+              // worktree boundary must include it (findUp stops at Instance.worktree)
     init: async (dir) => {
       // Create a nested project structure with local .cyberstrike config
       const projectDir = path.join(dir, "project")

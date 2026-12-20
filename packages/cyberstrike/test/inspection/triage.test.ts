@@ -62,7 +62,7 @@ describe("TriageRunner (#41)", () => {
       expect(t.passes).toEqual([])
     }))
 
-  test("CODE-ENFORCED: no finding left in draft after a pass, even when the agent triages nothing", () =>
+  test("CODE-ENFORCED: an agent that triages nothing leaves drafts for human review — no auto-promote, no loop", () =>
     run(async (sid) => {
       const a = addDraft(sid, "A")
       const b = addDraft(sid, "B")
@@ -73,14 +73,15 @@ describe("TriageRunner (#41)", () => {
       expect(t.passes).toEqual([[a.id, b.id]])
 
       t.release()
-      await Bun.sleep(5) // let run + finalize + re-arm run
+      await Bun.sleep(5) // let run + finalize run
 
-      // The stub agent changed nothing, but the deterministic finalize promoted both OUT of draft.
+      // (#72) The stub agent changed nothing, and unverified drafts stay draft for
+      // human review — no rubber-stamp auto-promote.
       const statuses = Vulnerability.get(sid).map((v) => normalizeStatus(v.status ?? VulnStatus.DRAFT))
-      expect(statuses.filter((s) => s === VulnStatus.DRAFT)).toEqual([]) // NO finding left in draft
-      expect(statuses.filter((s) => s === VulnStatus.TRIAGED).length).toBe(2) // promoted, never rejected
+      expect(statuses.filter((s) => s === VulnStatus.DRAFT).length).toBe(2) // left visible as drafts
+      expect(statuses.filter((s) => s === VulnStatus.REJECTED).length).toBe(0) // never auto-rejected
 
-      // Nothing left in draft → waking again does no work (no loop).
+      // Already reviewed once → waking again does no work (no loop).
       t.wake()
       expect(t.passes.length).toBe(1)
       expect(t.active).toBe(false)

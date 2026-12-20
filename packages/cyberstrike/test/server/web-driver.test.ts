@@ -10,6 +10,7 @@ import { Crawl } from "../../src/session/web/crawl"
 import { Effect } from "../../src/session/web/effect"
 import { WebScope } from "../../src/session/web/scope"
 import { WebStrategy } from "../../src/session/web/strategy"
+import { SessionPrompt } from "../../src/session/prompt"
 import { Instance } from "../../src/project/instance"
 import { tmpdir } from "../fixture/fixture"
 
@@ -45,6 +46,9 @@ const setDriver = (app: Hono, sid: string, driver: string) =>
 describe("POST/GET /session/:id/web/driver", () => {
   test("POST sets the driver; GET reads it back", async () => {
     await withApp(async (app) => {
+      // The route reports the crawl's launch-time model pick; simulate one (the session id here is a
+      // seam — no real session exists, and webModel would fail to resolve a model for it).
+      SessionPrompt.setRunModel("s1", { providerID: "test", modelID: "co-drive-model" })
       const post = await app.request("/session/s1/web/driver", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -58,6 +62,7 @@ describe("POST/GET /session/:id/web/driver", () => {
 
       const get = await app.request("/session/s1/web/driver")
       expect(await get.json()).toEqual({ driver: "human" })
+      SessionPrompt.setRunModel("s1") // clear the seam
     })
   })
 

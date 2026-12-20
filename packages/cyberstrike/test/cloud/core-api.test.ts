@@ -2,6 +2,7 @@ import { describe, test, expect } from "bun:test"
 import { CORE_API_VERSION, coreApiSatisfies, requireCoreApi } from "../../src/cloud/core-api"
 import { registerProvider } from "../../src/cloud/provider-registry"
 import { providerHealth } from "../../src/cloud/provider-health"
+import { WebProvider } from "@cyberstrike-io/web"
 
 describe("core API compatibility", () => {
   test("coreApiSatisfies compares major.minor.patch", () => {
@@ -9,7 +10,7 @@ describe("core API compatibility", () => {
     expect(coreApiSatisfies("1.0.0")).toBe(true) // host is >= 1.0.0
     expect(coreApiSatisfies("0.9.0")).toBe(true) // host much newer
     expect(coreApiSatisfies("999.0.0")).toBe(false) // host older (major)
-    expect(coreApiSatisfies("1.999.0")).toBe(false) // host older (minor)
+    expect(coreApiSatisfies("2.999.0")).toBe(false) // host older (minor)
   })
 
   test("unparseable version never satisfies (safe default)", () => {
@@ -18,7 +19,7 @@ describe("core API compatibility", () => {
   })
 
   test("requireCoreApi throws with a clear message on mismatch", () => {
-    expect(() => requireCoreApi("2.0.0")).toThrow(/incompatible core API/)
+    expect(() => requireCoreApi("3.0.0")).toThrow(/incompatible core API/)
     expect(() => requireCoreApi(CORE_API_VERSION)).not.toThrow()
   })
 
@@ -30,6 +31,9 @@ describe("core API compatibility", () => {
       requireCoreApi("99.0.0")
       return { key: "future-domain", agentSpecs: () => [] }
     })
+    // This unit test doesn't boot the plugin system, so register the web domain
+    // directly, exactly as the loader would (same as provider-health.test.ts).
+    registerProvider("web", () => new WebProvider())
     const health = await providerHealth()
     const future = health.domains.find((d) => d.domain === "future-domain")
     expect(future).toBeDefined()

@@ -1,5 +1,6 @@
 import { describe, test, expect } from "bun:test"
 import * as Public from "../../src/public"
+import { WebProvider } from "@cyberstrike-io/web"
 
 // Guards the curated core public API surface. A workflow package imports ONLY
 // these; this test fails if a boundary member is accidentally removed (breaking
@@ -25,6 +26,10 @@ describe("core public API surface", () => {
     // is the live function, not a broken binding.
     expect(typeof Public.triageActions()).toBe("string")
     expect(typeof Public.triageGuide()).toBe("string")
+    // This unit test doesn't boot the plugin system (which registers the built-in
+    // "web" domain), so register the web domain through the public surface itself —
+    // proving registerProvider + registeredDomains are live, working bindings.
+    Public.registerProvider("web", () => new WebProvider())
     expect(Public.registeredDomains()).toContain("web")
   })
 
@@ -47,6 +52,8 @@ describe("core public API surface", () => {
     expect(members).toEqual(
       [
         "CORE_API_VERSION",
+        "CloudAsset",
+        "CloudExposure",
         "Intel",
         "Session",
         "VulnStatus",

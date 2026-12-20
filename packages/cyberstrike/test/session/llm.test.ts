@@ -557,7 +557,9 @@ describe("session.llm.stream", () => {
         expect(body.model).toBe(resolved.api.id)
         expect(body.max_tokens).toBe(ProviderTransform.maxOutputTokens(resolved))
         expect(body.temperature).toBe(0.4)
-        expect(body.top_p).toBe(0.9)
+        // @ai-sdk/anthropic ≥3 drops top_p whenever temperature is also set (Anthropic's
+        // sampling params are mutually exclusive) — the payload carries temperature only.
+        expect(body.top_p).toBeUndefined()
       },
     })
   })
