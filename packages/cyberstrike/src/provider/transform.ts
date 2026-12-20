@@ -371,6 +371,8 @@ export namespace ProviderTransform {
         high: { reasoningEffort: "high" },
       }
     }
+    // grok-3 (full) has no reasoning-effort control — only grok-3-mini does
+    if (id.includes("grok-3") && !id.includes("grok-3-mini")) return {}
     switch (model.api.npm) {
       case "@openrouter/ai-sdk-provider":
         if (!model.id.includes("gpt") && !model.id.includes("gemini-3") && !model.id.includes("claude")) return {}
